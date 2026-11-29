@@ -90,11 +90,11 @@ export function AppShell({
       <div className="px-5 py-5 border-b border-[#E5E2DC]">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-md bg-[#7B1113] text-white flex items-center justify-center font-bold tracking-tight text-sm shadow-xs">
-            SAM
+            SOO
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-[#1C1917]">
-              SAM Institutional
+              Student Org Organizer
             </div>
             <div className="text-[11px] font-medium text-[#014421]">
               UP System Org Repository
@@ -173,9 +173,9 @@ export function AppShell({
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-[#E5E2DC]">
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded bg-[#7B1113] text-white flex items-center justify-center font-bold text-xs">
-              SAM
+              SOO
             </div>
-            <span className="font-semibold text-sm">SAM UP System</span>
+            <span className="font-semibold text-sm">Student Org Organizer</span>
           </div>
           <button
             type="button"

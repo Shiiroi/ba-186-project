@@ -133,7 +133,7 @@ export default function GovernancePage() {
           action,
           reason:
             action === "OFFBOARD"
-              ? "Offboarded via SAM Governance console"
+              ? "Offboarded via Student Org Organizer Governance console"
               : undefined,
         }),
       });

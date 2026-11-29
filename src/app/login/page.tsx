@@ -82,14 +82,14 @@ export default function LoginPage() {
         <div className="lg:col-span-6 bg-white border border-[#E5E2DC] rounded-xl p-6 sm:p-8 shadow-xs">
           <div className="flex items-center gap-3 mb-6">
             <div className="h-11 w-11 rounded-lg bg-[#7B1113] text-white flex items-center justify-center font-bold text-base">
-              SAM
+              SOO
             </div>
             <div>
               <h1 className="text-lg font-bold text-[#1C1917]">
-                SAM — UP System Portal
+                Student Org Organizer
               </h1>
               <p className="text-xs text-[#57534E]">
-                Projects, Partnerships &amp; Institutional Repository
+                UP System Portal — Projects, Partnerships &amp; Repository
               </p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full py-2.5 px-4 bg-[#7B1113] hover:bg-[#5A0C0E] text-white text-sm font-semibold rounded-md transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {loading ? "Verifying Membership..." : "Sign In to SAM"}
+              {loading ? "Verifying Membership..." : "Sign In to Student Org Organizer"}
             </button>
           </form>
 

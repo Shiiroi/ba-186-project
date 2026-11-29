@@ -1,6 +1,6 @@
-# SAM — Secure Project, Partnership, and Institutional Repository Management System
+# Student Org Organizer — Secure Project, Partnership, and Institutional Repository Management System
 
-**SAM** is a full-stack operations, external relations, and governance platform designed for student organizations across UP Diliman and the broader UP System. It replaces fragmented Messenger threads, unindexed Google Docs, and uncontrolled Google Drive shares with a single, auditable institutional workspace.
+**Student Org Organizer** is a full-stack operations, external relations, and governance platform designed for student organizations across UP Diliman and the broader UP System. It replaces fragmented Messenger threads, unindexed Google Docs, and uncontrolled Google Drive shares with a single, auditable institutional workspace.
 
 ## Core Objectives & Implemented Capabilities
 

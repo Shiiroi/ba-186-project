@@ -16,7 +16,7 @@ async function writeSeedFile(storageName: string, content: string): Promise<numb
 }
 
 async function main() {
-  console.log("Seeding SAM UP System database...");
+  console.log("Seeding Student Org Organizer UP System database...");
 
   // Clear existing data in dependency order for a clean deterministic seed
   await prisma.auditLog.deleteMany();
@@ -479,9 +479,9 @@ async function main() {
   const doc1Name = "upd-constitution-handbook-2025.txt";
   const doc1Size = await writeSeedFile(
     doc1Name,
-    "SAM UP STUDENT ORGANIZATION - CONSTITUTION & GENERAL HANDBOOK (AY 2025-2026)\n\n" +
+    "STUDENT ORG ORGANIZER (UP SYSTEM) - CONSTITUTION & GENERAL HANDBOOK (AY 2025-2026)\n\n" +
       "1. Mission: Foster technical leadership and civic engagement across UP Diliman.\n" +
-      "2. Access Governance: All official records must reside in SAM departmental repositories.\n" +
+      "2. Access Governance: All official records must reside in Student Org Organizer departmental repositories.\n" +
       "3. Turnover Policy: Outgoing heads must submit auditable turnover packets before offboarding.\n"
   );
 
