@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Term {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isCurrent Boolean  @default(false)
+  startDate DateTime
+  endDate   DateTime
+  createdAt DateTime @default(now())
+
+  users        User[]
+  projects     Project[]
+  interactions PartnerInteraction[]
+  documents    Document[]
+  turnoversFrom TurnoverRecord[] @relation("TurnoverFromTerm")
+  turnoversTo   TurnoverRecord[] @relation("TurnoverToTerm")
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String
+  accentColor String   @default("#7B1113")
+  createdAt   DateTime @default(now())
+
+  users     User[]
+  projects  Project[]
+  documents Document[]
+  turnovers TurnoverRecord[]
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  studentNumber  String
+  passwordHash   String
+  role           String    @default("MEMBER") // EXEC_ADMIN | DEPT_HEAD | OFFICER | MEMBER
+  status         String    @default("ACTIVE") // ACTIVE | OFFBOARDED
+  departmentId   String
+  termId         String
+  offboardedAt   DateTime?
+  offboardedById String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id])
+  term       Term       @relation(fields: [termId], references: [id])
+
+  ledProjects       Project[]            @relation("ProjectLead")
+  assignedTasks     Task[]               @relation("TaskAssignee")
+  interactions      PartnerInteraction[] @relation("InteractionAssignee")
+  uploadedDocuments Document[]           @relation("DocumentUploader")
+  outgoingTurnovers TurnoverRecord[]     @relation("TurnoverOutgoing")
+  incomingTurnovers TurnoverRecord[]     @relation("TurnoverIncoming")
+  auditLogs         AuditLog[]           @relation("AuditActor")
+}
+
+model Project {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  description     String
+  status          String    @default("PLANNING") // PLANNING | IN_PROGRESS | COMPLETED | ARCHIVED
+  eventDate       DateTime?
+  budgetAllocated Int       @default(0)
+  budgetSpent     Int       @default(0)
+  departmentId    String
+  termId          String
+  leadId          String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id])
+  term       Term       @relation(fields: [termId], references: [id])
+  lead       User       @relation("ProjectLead", fields: [leadId], references: [id])
+
+  tasks        Task[]
+  interactions PartnerInteraction[]
+  documents    Document[]
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  projectId   String
+  title       String
+  description String    @default("")
+  status      String    @default("TODO") // TODO | IN_PROGRESS | REVIEW | DONE
+  priority    String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  dueDate     DateTime?
+  assigneeId  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee User?   @relation("TaskAssignee", fields: [assigneeId], references: [id])
+}
+
+model Partner {
+  id           String   @id @default(cuid())
+  name         String
+  industry     String
+  tier         String   @default("SILVER") // PLATINUM | GOLD | SILVER | BRONZE | COMMUNITY
+  status       String   @default("PROSPECT") // PROSPECT | NEGOTIATING | CONFIRMED | PAST_PARTNER
+  contactName  String
+  contactEmail String
+  contactRole  String   @default("Partnerships Manager")
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  interactions PartnerInteraction[]
+  documents    Document[]
+}
+
+model PartnerInteraction {
+  id            String   @id @default(cuid())
+  partnerId     String
+  termId        String
+  projectId     String?
+  assigneeId    String?
+  stage         String   @default("OUTREACH") // OUTREACH | PROPOSAL_SENT | NEGOTIATION | MOA_SIGNED | DELIVERABLES_COMPLETE
+  amountPledged Int      @default(0)
+  deliverables  String   @default("")
+  summary       String
+  occurredAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  partner  Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  term     Term     @relation(fields: [termId], references: [id])
+  project  Project? @relation(fields: [projectId], references: [id])
+  assignee User?    @relation("InteractionAssignee", fields: [assigneeId], references: [id])
+}
+
+model Document {
+  id           String   @id @default(cuid())
+  title        String
+  description  String   @default("")
+  category     String   @default("OTHER") // MOA | BUDGET | EVENT_PLAN | MINUTES | BRAND_ASSET | TURNOVER_PACKET | OTHER
+  fileName     String
+  mimeType     String
+  fileSize     Int
+  storagePath  String
+  accessLevel  String   @default("DEPARTMENT_ONLY") // ORG_WIDE | DEPARTMENT_ONLY | EXEC_ONLY
+  departmentId String
+  termId       String
+  projectId    String?
+  partnerId    String?
+  uploadedById String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id])
+  term       Term       @relation(fields: [termId], references: [id])
+  project    Project?   @relation(fields: [projectId], references: [id])
+  partner    Partner?   @relation(fields: [partnerId], references: [id])
+  uploadedBy User       @relation("DocumentUploader", fields: [uploadedById], references: [id])
+}
+
+model TurnoverRecord {
+  id                String    @id @default(cuid())
+  departmentId      String
+  fromTermId        String
+  toTermId          String
+  outgoingOfficerId String
+  incomingOfficerId String?
+  status            String    @default("DRAFT") // DRAFT | SUBMITTED | ACKNOWLEDGED
+  summary           String
+  checklistJson     String    @default("[]")
+  acknowledgedAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  department      Department @relation(fields: [departmentId], references: [id])
+  fromTerm        Term       @relation("TurnoverFromTerm", fields: [fromTermId], references: [id])
+  toTerm          Term       @relation("TurnoverToTerm", fields: [toTermId], references: [id])
+  outgoingOfficer User       @relation("TurnoverOutgoing", fields: [outgoingOfficerId], references: [id])
+  incomingOfficer User?      @relation("TurnoverIncoming", fields: [incomingOfficerId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  details    String
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+}
