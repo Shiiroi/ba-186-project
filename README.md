@@ -18,7 +18,8 @@
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript
 - **Styling:** Tailwind CSS v4 (UP Maroon `#7B1113` & UP Forest Green `#014421` institutional theme)
-- **Database:** SQLite with Prisma ORM (`@prisma/client` v6)
+- **Database:** PostgreSQL (Neon Postgres on Vercel) with Prisma ORM (`@prisma/client` v6)
+- **File Storage:** Private Vercel Blob (`@vercel/blob`) in production; local `storage/uploads/` fallback for local dev
 - **Validation & Auth:** Zod, `bcryptjs`, HMAC-SHA256 signed HTTP-only cookies
 
 ## Setup & Local Development
@@ -31,7 +32,7 @@ npm install
 
 ### 2. Configure Environment Variables
 
-Copy `.env.example` to `.env` and set a strong `SESSION_SECRET` (minimum 16 characters):
+Copy `.env.example` to `.env` and fill in your PostgreSQL connection string and a strong `SESSION_SECRET` (minimum 16 characters):
 
 ```bash
 cp .env.example .env
@@ -41,8 +42,9 @@ Required variables in `.env`:
 
 | Variable | Description | Example |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | SQLite database path used by Prisma | `"file:./dev.db"` |
+| `DATABASE_URL` | PostgreSQL connection string (e.g. Neon or local Postgres) | `"postgresql://user:password@localhost:5432/student_org_organizer"` |
 | `SESSION_SECRET` | Secret key (16+ chars) for signing session cookies | `"replace-with-a-long-random-secret"` |
+| `BLOB_READ_WRITE_TOKEN` | Optional locally; required on Vercel for private document storage | `""` |
 
 ### 3. Initialize Database & Seed Sample Data
 
@@ -80,4 +82,4 @@ All seeded accounts share the password **`sam-up-2026`** (also available as one-
 - `npm run dev` — Start development server
 - `npm run build` — Production build + TypeScript & ESLint checks
 - `npm run start` — Serve production build
-- `npm run db:setup` — Generate Prisma client, push schema, and seed SQLite database
+- `npm run db:setup` — Generate Prisma client, push schema, and seed PostgreSQL database
